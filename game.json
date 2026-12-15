@@ -1,65 +1,78 @@
 {
-  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
-  "title": "Back to the Island",
-  "description": "Cross a cursed island to the checkered tile while shadowy creatures patrol the sand in this free Lovecraft-inspired game in your browser.",
-  "about": "Back to the Island is a tense little dash across a haunted island. You are the red wanderer who swore never to return, yet here you are, washed up on the shore. Somewhere on the sand lies a checkered tile, your only way out, and between you and it glide the black, red-eyed things that live on the island.\n\nEvery creature patrols straight up and down, bouncing off the surf, so each crossing is a timing puzzle: watch the lanes, wait for a gap and slip through before it closes. The sea blocks your way, a single touch sends you back to the shore, and each new island adds more creatures that move faster than the last.\n\nOriginally created by Andrew J. Baker for js13kGames 2019.",
-  "howToPlay": "Walk from the grey starting tile to the checkered tile to escape to the next island. The black creatures only move up and down, bouncing off the water. If one touches you, you are sent back to the start of the island. Enemies get faster with every level and the islands repeat in tougher versions.",
-  "controls": [
-    {
-      "input": "Arrow keys / WASD",
-      "action": "Move (diagonals allowed)"
-    },
-    {
-      "input": "Drag anywhere (touch or mouse)",
-      "action": "Move with the floating joystick"
-    },
-    {
-      "input": "P / Esc",
-      "action": "Pause and resume"
-    },
-    {
-      "input": "M",
-      "action": "Mute or unmute sound"
-    }
-  ],
-  "tips": [
-    "Creatures only move vertically, so cross their columns quickly instead of walking alongside them.",
-    "Wait at the edge of a lane until the creature has just passed you, then dash through behind it.",
-    "Watch a creature's rhythm before committing: it never changes speed and only turns around when it reaches the water.",
-    "Move diagonally to cover distance and dodge in the same motion."
-  ],
-  "faq": [
-    {
-      "question": "Is Back to the Island free to play?",
-      "answer": "Yes, it is completely free and runs in your browser with no download or sign-up."
-    },
-    {
-      "question": "Can I play Back to the Island on my phone or tablet?",
-      "answer": "Yes. Touch and drag anywhere on the screen to use the floating joystick; it works in portrait and landscape, although landscape gives you a bigger island."
-    },
-    {
-      "question": "Does the game ever end?",
-      "answer": "There are six islands that repeat in a loop, and the creatures get faster every level, so the challenge is to see how far you can get; your best level is saved."
-    }
-  ],
-  "category": "Arcade",
-  "tags": [
-    "lovecraft",
-    "retro",
-    "maze",
-    "dodge",
-    "pixel art",
-    "js13k"
-  ],
-  "author": "Andrew J. Baker",
-  "playMode": "SinglePlayer",
-  "orientation": "any",
-  "cover": "cover.png",
-  "screenshots": [
-    "screenshots/1.png",
-    "screenshots/2.png",
-    "screenshots/3.png"
-  ],
-  "added": "2026-09-28",
-  "draft": false
+ "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+ "about": "Back to the Island is a tense little dash across haunted sand. You are the coral-hooded wanderer washed up on the shore, and the checkered tile on the far side of each island is your only way out. Between you and it glide the shadow creatures: dark, horned things with amber eyes that patrol straight up and down and turn around where their lane meets the water or the rocks.\n\nEvery crossing is a timing puzzle. Watch the dotted patrol lanes, wait at the edge until a creature has just passed, then walk — or dash — through the gap before it closes. The sea, the rocks and the palms all block your way, a single touch sends you back to the starting stone, and the shells scattered on the sand are there for anyone brave enough to detour.\n\nThere are eight hand-made islands, from the gentle First Shore to the crowded Last Light. Clear them all and they return in a new round with faster creatures. Pick Gentle, Normal or Fierce, and your furthest island is saved so you can continue where you left off.\n\nFinished the islands, or just want a score to chase? Endless crossing starts from the menu and never ends: island after island, 100 points per crossing and 25 per shell, with the creatures speeding up the further you get. Your best endless score is saved.",
+ "added": "2026-09-28",
+ "author": "PewPlay",
+ "category": "Arcade",
+ "controls": [
+  {
+   "action": "Walk (diagonals allowed)",
+   "input": "Arrow keys / WASD"
+  },
+  {
+   "action": "Dash",
+   "input": "Space / Shift"
+  },
+  {
+   "action": "Walk and dash",
+   "input": "On-screen pad and DASH button (touch)"
+  },
+  {
+   "action": "Walk with the floating joystick",
+   "input": "Drag on the island"
+  },
+  {
+   "action": "Pause and resume",
+   "input": "P / Esc"
+  },
+  {
+   "action": "Mute or unmute sound",
+   "input": "M"
+  }
+ ],
+ "cover": "cover.png",
+ "description": "Dash across eight little islands to the checkered tile, slipping between shadow creatures that patrol the sand, then keep going in Endless crossing.",
+ "draft": false,
+ "faq": [
+  {
+   "answer": "Yes, it is completely free and runs in your browser with no download or sign-up.",
+   "question": "Is Back to the Island free to play?"
+  },
+  {
+   "answer": "Yes. Use the on-screen direction pad and DASH button, or drag on the island to walk with a floating joystick. It works in portrait and landscape.",
+   "question": "Can I play Back to the Island on my phone or tablet?"
+  },
+  {
+   "answer": "The eight islands repeat in faster rounds, and Endless crossing never ends at all: island after island for score, with creatures speeding up as you go and your best score saved.",
+   "question": "Does the game ever end?"
+  },
+  {
+   "answer": "You are sent back to the starting stone of the same island and your caught count goes up. Shells you already collected on that island stay collected.",
+   "question": "What happens if a creature catches me?"
+  }
+ ],
+ "howToPlay": "Walk from the grey starting stone to the checkered tile to escape to the next island. Shadow creatures only move up and down, turning at water and rocks; if one touches you, you are sent back to the start of the island. Collect the pink shells for a perfect crossing, and use your dash to slip through tight gaps. After the eighth island the round repeats with faster creatures. In Endless crossing there is no finish line: cross as many islands as you can, score 100 points per island and 25 per shell, and beat your saved best while the creatures keep speeding up.",
+ "orientation": "any",
+ "playMode": "SinglePlayer",
+ "screenshots": [
+  "screenshots/1.png",
+  "screenshots/2.png",
+  "screenshots/3.png"
+ ],
+ "tags": [
+  "island",
+  "dodge",
+  "timing",
+  "stealth",
+  "levels",
+  "creatures"
+ ],
+ "tips": [
+  "Creatures only patrol vertically, so cross their dotted lanes quickly instead of walking alongside them.",
+  "Wait at the edge of a lane until the creature has just passed you, then dash through behind it.",
+  "A creature never changes speed and only turns at water or rock, so its rhythm is easy to read.",
+  "The white ring around you means your dash is ready again.",
+  "Shells are optional: grab them on a second run once you know the island."
+ ],
+ "title": "Back to the Island"
 }

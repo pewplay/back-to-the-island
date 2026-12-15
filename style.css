@@ -88,3 +88,24 @@ body.touch #stage { margin-bottom: 14px; }
   .topbar .pp-iconbtn { width: 40px; height: 40px; }
   .pp-start-head { justify-content: flex-start; }
 }
+
+/* Endless button added 15/12/2026: keep the start card inside the viewport. */
+.pp-mode-art { height: 132px; }
+.pp-mode { gap: 8px; }
+@media (max-height: 760px) and (min-width: 561px) {
+  .pp-start { padding-top: 10px; padding-bottom: 10px; }
+  .pp-start-inner { gap: 8px; }
+  .pp-mode { padding: 10px 14px; gap: 6px; }
+  .pp-mode-art { height: 96px; }
+  .pp-mode .pp-btn { min-height: 40px; }
+  .pp-seg button { min-height: 34px; }
+}
+@media (max-width: 560px) {
+  .pp-mode { padding: 10px 12px; gap: 6px; }
+  .pp-mode .pp-btn { min-height: 40px; }
+  .pp-seg button { min-height: 34px; }
+}
+@media (max-height: 520px) and (min-width: 561px) {
+  .pp-mode-text { display: none; }
+  .pp-start-lead { display: none; }
+}

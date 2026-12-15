@@ -136,9 +136,12 @@
   var unlocked = Math.min(LEVELS.length, Math.max(1, load('unlocked', 1) | 0));
   var bestLoop = Math.max(0, load('bestLoop', 0) | 0);
   var totalEscapes = Math.max(0, load('escapes', 0) | 0);
+  var endlessBest = Math.max(0, load('endlessBest', 0) | 0);
 
   var screen = 'start';           // start | playing | paused | cleared
   var levelIdx = 0, loop = 0;
+  var mode = 'campaign';          // campaign | endless
+  var endlessScore = 0, endlessCrossed = 0;
   var grid = [], startTile = { x: 1, y: 1 }, goalTile = { x: 16, y: 1 };
   var shells = [], shellsGot = 0;
   var player = { x: 1.5, y: 1.5, fx: 1, fy: 0, walk: 0 };
@@ -208,14 +211,15 @@
       if (grid[y][x] === 'G') goalTile = { x: x, y: y };
       if (grid[y][x] === 'o') shells.push({ x: x + 0.5, y: y + 0.5, got: false });
     }
-    var speedMul = DIFFS[difficulty] * (1 + 0.14 * loop);
+    var speedMul = DIFFS[difficulty] * (1 + 0.14 * loop) *
+      (mode === 'endless' ? 1 + 0.03 * endlessCrossed : 1);
     enemies = def.enemies.map(function (e) {
       return { x: e[0] + 0.5, y: e[1] + 0.5, dir: e[2], speed: e[3] * speedMul, phase: (e[0] * 1.7 + e[1]) % 6.28 };
     });
     respawn();
     levelTime = 0; invuln = 0.6; dashCd = 0; dashT = 0; particles = [];
     if (!keepRun) { deaths = 0; runTime = 0; }
-    if (idx + 1 > unlocked) { unlocked = idx + 1; save('unlocked', unlocked); }
+    if (mode !== 'endless' && idx + 1 > unlocked) { unlocked = idx + 1; save('unlocked', unlocked); }
     updateHud();
   }
   function respawn() {
@@ -226,7 +230,9 @@
   /* ---------- HUD / panels ---------- */
   function fmt(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
   function updateHud() {
-    $('stat-level').textContent = (levelIdx + 1) + (loop ? ' ·' + (loop + 1) : '');
+    $('stat-level').textContent = mode === 'endless'
+      ? '\u221e ' + (endlessCrossed + 1)
+      : (levelIdx + 1) + (loop ? ' \u00b7' + (loop + 1) : '');
     $('stat-time').textContent = fmt(runTime);
     $('stat-deaths').textContent = deaths;
     $('stat-shells').textContent = shellsGot + '/' + shells.length;
@@ -250,32 +256,44 @@
       cont.textContent = 'Continue on island ' + unlocked + ' — ' + LEVELS[unlocked - 1].name;
       cont.classList.remove('hidden');
     } else cont.classList.add('hidden');
+    $('btn-endless').textContent = endlessBest
+      ? 'Endless crossing \u2014 best ' + endlessBest
+      : 'Endless crossing';
     var bits = [];
     if (totalEscapes) bits.push(totalEscapes + (totalEscapes === 1 ? ' island escaped' : ' islands escaped'));
     if (bestLoop) bits.push('reached round ' + (bestLoop + 1));
     else if (unlocked > 1) bits.push('furthest island: ' + unlocked + ' of ' + LEVELS.length);
-    $('record').textContent = bits.join(' · ');
+    if (endlessBest) bits.push('endless best: ' + endlessBest);
+    $('record').textContent = bits.join(' \u00b7 ');
     $('btn-play').focus({ preventScroll: true });
   }
-  function startRun(fromLevel) {
+  function startRun(fromLevel, runMode) {
     audio(); sfx.click();
-    loop = 0;
+    mode = runMode === 'endless' ? 'endless' : 'campaign';
+    loop = 0; endlessScore = 0; endlessCrossed = 0;
     $('start').classList.add('hidden');
     $('overlay').classList.add('hidden');
     $('play').classList.remove('hidden');
     resize();
     loadLevel(fromLevel, false);
     screen = 'playing';
-    banner('Island ' + (levelIdx + 1) + ' — ' + LEVELS[levelIdx].name);
+    banner(mode === 'endless'
+      ? 'Endless crossing \u2014 island 1, ' + LEVELS[0].name
+      : 'Island ' + (levelIdx + 1) + ' \u2014 ' + LEVELS[levelIdx].name);
     setTimeout(function () { if (screen === 'playing') hideBanner(); }, 1600);
-    announce('Island ' + (levelIdx + 1) + ', ' + LEVELS[levelIdx].name + '. Reach the checkered tile.');
+    announce((mode === 'endless' ? 'Endless crossing. ' : '') +
+      'Island ' + (levelIdx + 1) + ', ' + LEVELS[levelIdx].name + '. Reach the checkered tile.');
   }
   function pauseGame() {
     if (screen !== 'playing') return;
     screen = 'paused'; keys = {}; padDirs = {}; stick = null; syncPad();
     $('ov-title').textContent = 'Paused';
-    $('ov-text').textContent = 'Island ' + (levelIdx + 1) + ' — ' + LEVELS[levelIdx].name +
-      '. Time ' + fmt(runTime) + ', caught ' + deaths + (deaths === 1 ? ' time' : ' times') + '.';
+    $('ov-text').textContent = (mode === 'endless'
+      ? 'Endless crossing, island ' + (endlessCrossed + 1) + ' \u2014 ' + LEVELS[levelIdx].name +
+        '. Score ' + endlessScore + ' (best ' + endlessBest + '), time ' + fmt(runTime) +
+        ', caught ' + deaths + (deaths === 1 ? ' time' : ' times') + '.'
+      : 'Island ' + (levelIdx + 1) + ' \u2014 ' + LEVELS[levelIdx].name +
+        '. Time ' + fmt(runTime) + ', caught ' + deaths + (deaths === 1 ? ' time' : ' times') + '.');
     $('ov-primary').textContent = 'Resume';
     $('overlay').classList.remove('hidden');
     $('ov-primary').focus({ preventScroll: true });
@@ -340,17 +358,25 @@
   }
   function cleared() {
     screen = 'cleared'; clearT = 1.5; sfx.clear();
-    totalEscapes++; save('escapes', totalEscapes);
+    if (mode === 'endless') {
+      endlessCrossed++;
+      endlessScore += 100 + shellsGot * 25;
+      if (endlessScore > endlessBest) { endlessBest = endlessScore; save('endlessBest', endlessBest); }
+    } else { totalEscapes++; save('escapes', totalEscapes); }
     burst(goalTile.x + 0.5, goalTile.y + 0.5, '#f2c14e', 26);
     var last = levelIdx === LEVELS.length - 1;
-    banner(last ? 'You escaped the last island!' : 'Island cleared!');
-    announce(last ? 'Last island cleared. The islands return, faster.' : 'Island cleared.');
+    banner(mode === 'endless'
+      ? 'Crossed! Score ' + endlessScore
+      : last ? 'You escaped the last island!' : 'Island cleared!');
+    announce(mode === 'endless'
+      ? 'Island crossed. Score ' + endlessScore + ', best ' + endlessBest + '.'
+      : last ? 'Last island cleared. The islands return, faster.' : 'Island cleared.');
   }
   function nextLevel() {
     hideBanner();
     if (levelIdx === LEVELS.length - 1) {
       loop++;
-      if (loop > bestLoop) { bestLoop = loop; save('bestLoop', bestLoop); }
+      if (mode !== 'endless' && loop > bestLoop) { bestLoop = loop; save('bestLoop', bestLoop); }
       loadLevel(0, true);
       banner('Round ' + (loop + 1) + ' — they are faster now');
     } else {
@@ -776,6 +802,7 @@
   });
   $('btn-play').addEventListener('click', function () { startRun(0); });
   $('btn-continue').addEventListener('click', function () { startRun(unlocked - 1); });
+  $('btn-endless').addEventListener('click', function () { startRun(0, 'endless'); });
   $('ov-primary').addEventListener('click', resumeGame);
   $('ov-secondary').addEventListener('click', function () {
     $('overlay').classList.add('hidden');
@@ -800,6 +827,7 @@
         grid: grid.map(function (r) { return r.join(''); }),
         deaths: deaths, time: runTime, shells: shellsGot, shellsTotal: shells.length,
         difficulty: difficulty, muted: muted, unlocked: unlocked, escapes: totalEscapes,
+        mode: mode, endlessScore: endlessScore, endlessCrossed: endlessCrossed, endlessBest: endlessBest,
         dashReady: dashCd <= 0
       };
     }

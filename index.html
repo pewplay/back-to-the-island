@@ -3,66 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171136">
+  <meta name="theme-color" content="#2b8fb8">
   <title>Back to the Island</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Back to the Island game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Island</span><span id="stat-level" class="stat-value">1</span></div>
-        <div class="stat"><span class="stat-label">Time</span><span id="stat-time" class="stat-value">0:00</span></div>
-        <div class="stat"><span class="stat-label">Caught</span><span id="stat-deaths" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Shells</span><span id="stat-shells" class="stat-value">0/0</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
-      <div id="stage">
-        <canvas id="board" role="img" aria-label="A sandy island surrounded by sea. Guide the coral wanderer to the checkered tile while dark creatures patrol up and down."></canvas>
-        <p id="hint">Arrows or WASD to walk · Space to dash · P to pause</p>
-        <div id="banner" class="hidden" aria-hidden="true"></div>
+    <canvas id="board" role="img" aria-label="A sandy island surrounded by sea. Guide the coral wanderer to the checkered tile while dark creatures patrol up and down."></canvas>
+
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Island 1 · First Shore</div>
+      <div class="mode-sub" id="hud-mode-sub">Normal</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-main">
+        <div class="sb-label" id="sb-main-label">Time</div>
+        <div class="sb-score" id="stat-time">0:00</div>
       </div>
-      <div id="touchbar" aria-label="Touch controls">
-        <div id="dpad" role="group" aria-label="Direction pad">
-          <span></span>
-          <button type="button" data-dir="up" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 9H5z"/></svg></button>
-          <span></span>
-          <button type="button" data-dir="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l9-7v14z"/></svg></button>
-          <span class="pad-centre" aria-hidden="true"></span>
-          <button type="button" data-dir="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12l-9-7v14z"/></svg></button>
-          <span></span>
-          <button type="button" data-dir="down" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-7-9h14z"/></svg></button>
-          <span></span>
-        </div>
-        <button id="btn-dash" type="button" aria-label="Dash">DASH</button>
+      <div class="sb-side">
+        <div class="sb-label">Caught</div>
+        <div class="sb-value" id="stat-deaths">0</div>
       </div>
-      <p id="live" class="sr-only" aria-live="polite"></p>
-    </section>
+      <div class="sb-side">
+        <div class="sb-label">Shells</div>
+        <div class="sb-value" id="stat-shells">0/0</div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="banner" class="hidden" aria-hidden="true"></div>
+    <p id="hint" class="hidden">Arrows or WASD to walk · Space to dash · P to pause</p>
+    <button id="btn-dash" type="button" aria-label="Dash">DASH</button>
+    <p id="live" class="sr-only" aria-live="polite"></p>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1d5f7a"/><ellipse cx="26" cy="29" rx="19" ry="13" fill="#f2d492"/><path d="M14 22q4-8 10-9M24 13q-2 6-1 11" stroke="#7a4a21" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 13q-7-4-11 0M24 13q0-7 6-8M24 13q7-3 10 2" stroke="#2e9e6b" stroke-width="2.8" fill="none" stroke-linecap="round"/><g><rect x="36" y="30" width="8" height="8" fill="#fff"/><path d="M36 30h4v4h-4zM40 34h4v4h-4z" fill="#23232e"/></g><circle cx="17" cy="34" r="4.4" fill="#ff6b5e"/><circle cx="17" cy="32.6" r="1.8" fill="#ffe3c2"/><ellipse cx="30" cy="37" rx="4.6" ry="3.8" fill="#23232e"/><circle cx="28.6" cy="36" r="1" fill="#ffb020"/><circle cx="31.4" cy="36" r="1" fill="#ffb020"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2b8fb8"/><ellipse cx="26" cy="29" rx="19" ry="13" fill="#f2d492"/><path d="M14 22q4-8 10-9M24 13q-2 6-1 11" stroke="#7a4a21" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 13q-7-4-11 0M24 13q0-7 6-8M24 13q7-3 10 2" stroke="#2e9e6b" stroke-width="2.8" fill="none" stroke-linecap="round"/><g><rect x="36" y="30" width="8" height="8" fill="#fff"/><path d="M36 30h4v4h-4zM40 34h4v4h-4z" fill="#23232e"/></g><circle cx="17" cy="34" r="4.4" fill="#ff6b5e"/><circle cx="17" cy="32.6" r="1.8" fill="#ffe3c2"/><ellipse cx="30" cy="37" rx="4.6" ry="3.8" fill="#23232e"/><circle cx="28.6" cy="36" r="1" fill="#ffb020"/><circle cx="31.4" cy="36" r="1" fill="#ffb020"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Back to the Island</h1>
-            <p class="pp-start-lead">Slip past the shadow creatures and reach the checkered tile — island after island, faster every time.</p>
+            <p class="pp-start-lead">Slip past the shadow creatures and reach the checkered tile — island after island, faster every time. On touch, drag anywhere for the floating joystick and tap DASH; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d5f7a"/><path d="M0 14q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4e8" stroke-width="2.4" fill="none" opacity=".7"/><path d="M0 78q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4e8" stroke-width="2.4" fill="none" opacity=".7"/><ellipse cx="80" cy="46" rx="66" ry="30" fill="#f2d492"/><ellipse cx="80" cy="46" rx="66" ry="30" fill="none" stroke="#fff3d6" stroke-width="3"/><path d="M38 34q4-12 13-14M51 20q-2 9-1 17" stroke="#7a4a21" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M51 20q-10-6-16-1M51 20q0-10 9-12M51 20q10-4 15 3" stroke="#2e9e6b" stroke-width="3.6" fill="none" stroke-linecap="round"/><g><rect x="122" y="38" width="16" height="16" fill="#fff"/><path d="M122 38h8v8h-8zM130 46h8v8h-8z" fill="#23232e"/></g><circle cx="34" cy="56" r="7" fill="#ff6b5e"/><circle cx="34" cy="53.6" r="3" fill="#ffe3c2"/><ellipse cx="76" cy="38" rx="8" ry="6.6" fill="#23232e"/><circle cx="73.4" cy="36.4" r="1.7" fill="#ffb020"/><circle cx="78.6" cy="36.4" r="1.7" fill="#ffb020"/><ellipse cx="102" cy="60" rx="8" ry="6.6" fill="#23232e"/><circle cx="99.4" cy="58.4" r="1.7" fill="#ffb020"/><circle cx="104.6" cy="58.4" r="1.7" fill="#ffb020"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2b8fb8"/><path d="M0 14q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#a8dff2" stroke-width="2.4" fill="none" opacity=".8"/><path d="M0 78q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#a8dff2" stroke-width="2.4" fill="none" opacity=".8"/><ellipse cx="80" cy="46" rx="66" ry="30" fill="#f2d492"/><ellipse cx="80" cy="46" rx="66" ry="30" fill="none" stroke="#fff3d6" stroke-width="3"/><path d="M38 34q4-12 13-14M51 20q-2 9-1 17" stroke="#7a4a21" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M51 20q-10-6-16-1M51 20q0-10 9-12M51 20q10-4 15 3" stroke="#2e9e6b" stroke-width="3.6" fill="none" stroke-linecap="round"/><g><rect x="122" y="38" width="16" height="16" fill="#fff"/><path d="M122 38h8v8h-8zM130 46h8v8h-8z" fill="#23232e"/></g><circle cx="34" cy="56" r="7" fill="#ff6b5e"/><circle cx="34" cy="53.6" r="3" fill="#ffe3c2"/><ellipse cx="76" cy="38" rx="8" ry="6.6" fill="#23232e"/><circle cx="73.4" cy="36.4" r="1.7" fill="#ffb020"/><circle cx="78.6" cy="36.4" r="1.7" fill="#ffb020"/><ellipse cx="102" cy="60" rx="8" ry="6.6" fill="#23232e"/><circle cx="99.4" cy="58.4" r="1.7" fill="#ffb020"/><circle cx="104.6" cy="58.4" r="1.7" fill="#ffb020"/></svg>
             <h2 class="pp-mode-title">Cross the island</h2>
-            <p class="pp-mode-text">Creatures patrol up and down and turn at the water: watch the lanes, wait for a gap, dash through. Eight islands — or Endless crossing, no finish line and faster as your score grows.</p>
+            <p class="pp-mode-text">Creatures patrol up and down and turn at the water: watch the dotted lanes, wait for a gap, dash through. Eight islands, then faster rounds — or Endless crossing, no finish line and faster as your score grows.</p>
             <div class="pp-seg" role="group" aria-label="Difficulty">
               <button type="button" data-diff="gentle">Gentle</button>
               <button type="button" data-diff="normal">Normal</button>
@@ -80,7 +81,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1d5f7a"/><ellipse cx="26" cy="29" rx="19" ry="13" fill="#f2d492"/><g><rect x="36" y="30" width="8" height="8" fill="#fff"/><path d="M36 30h4v4h-4zM40 34h4v4h-4z" fill="#23232e"/></g><circle cx="17" cy="34" r="4.4" fill="#ff6b5e"/><circle cx="17" cy="32.6" r="1.8" fill="#ffe3c2"/><ellipse cx="30" cy="37" rx="4.6" ry="3.8" fill="#23232e"/><circle cx="28.6" cy="36" r="1" fill="#ffb020"/><circle cx="31.4" cy="36" r="1" fill="#ffb020"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2b8fb8"/><ellipse cx="26" cy="29" rx="19" ry="13" fill="#f2d492"/><g><rect x="36" y="30" width="8" height="8" fill="#fff"/><path d="M36 30h4v4h-4zM40 34h4v4h-4z" fill="#23232e"/></g><circle cx="17" cy="34" r="4.4" fill="#ff6b5e"/><circle cx="17" cy="32.6" r="1.8" fill="#ffe3c2"/><ellipse cx="30" cy="37" rx="4.6" ry="3.8" fill="#23232e"/><circle cx="28.6" cy="36" r="1" fill="#ffb020"/><circle cx="31.4" cy="36" r="1" fill="#ffb020"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Back to the Island</h1>
         </div>
@@ -94,6 +95,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

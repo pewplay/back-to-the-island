@@ -12,10 +12,11 @@ Walk from the grey starting stone to the checkered tile to escape to the next is
 |---|---|
 | Arrow keys / WASD | Walk (diagonals allowed) |
 | Space / Shift | Dash |
-| On-screen pad and DASH button (touch) | Walk and dash |
-| Drag on the island | Walk with the floating joystick |
+| Drag anywhere (touch) | Walk with the floating joystick |
+| DASH button (touch) | Dash |
 | P / Esc | Pause and resume |
 | M | Mute or unmute sound |
+| On-screen buttons | Fullscreen (red, top-right), pause and sound |
 
 ## Run it locally
 

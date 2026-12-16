@@ -2,6 +2,9 @@
 /* Back to the Island — original PewPlay game.
    Cross each island to the checkered tile while shadow creatures patrol
    straight up and down, turning where their lane meets water or rock.
+   Zero-bar HUD: island top-left, big time/score top-centre, red
+   fullscreen + pause/sound top-right; touch is a floating joystick
+   plus a small ghost DASH button.
    Everything (code, art, sound) is generated here; no external assets. */
 (function () {
   var GAME_ID = 'back-to-the-island';
@@ -149,7 +152,7 @@
   var deaths = 0, runTime = 0, levelTime = 0;
   var invuln = 0, dashCd = 0, dashT = 0, clearT = 0, flashT = 0;
   var particles = [];
-  var keys = {}, padDirs = {};
+  var keys = {};
   var stick = null;               // floating joystick {id, ox, oy, dx, dy}
   var theme = (window.PewPlayTheme && PewPlayTheme.get()) || 'light';
   window.addEventListener('pewplay-theme', function (e) { theme = e.detail.theme; });
@@ -217,7 +220,7 @@
       return { x: e[0] + 0.5, y: e[1] + 0.5, dir: e[2], speed: e[3] * speedMul, phase: (e[0] * 1.7 + e[1]) % 6.28 };
     });
     respawn();
-    levelTime = 0; invuln = 0.6; dashCd = 0; dashT = 0; particles = [];
+    levelTime = 0; invuln = 0.6; dashCd = 0; dashT = 0; particles = []; $('btn-dash').disabled = false;
     if (!keepRun) { deaths = 0; runTime = 0; }
     if (mode !== 'endless' && idx + 1 > unlocked) { unlocked = idx + 1; save('unlocked', unlocked); }
     updateHud();
@@ -229,13 +232,24 @@
 
   /* ---------- HUD / panels ---------- */
   function fmt(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+  var DIFF_NAMES = { gentle: 'Gentle', normal: 'Normal', fierce: 'Fierce' };
   function updateHud() {
-    $('stat-level').textContent = mode === 'endless'
-      ? '\u221e ' + (endlessCrossed + 1)
-      : (levelIdx + 1) + (loop ? ' \u00b7' + (loop + 1) : '');
-    $('stat-time').textContent = fmt(runTime);
+    $('hud-mode-name').textContent = mode === 'endless'
+      ? 'Endless crossing'
+      : 'Island ' + (levelIdx + 1) + ' \u00b7 ' + LEVELS[levelIdx].name;
+    $('hud-mode-sub').textContent = mode === 'endless'
+      ? 'Island ' + (endlessCrossed + 1) + ' \u00b7 ' + LEVELS[levelIdx].name + ' \u00b7 ' + DIFF_NAMES[difficulty]
+      : DIFF_NAMES[difficulty] + (loop ? ' \u00b7 Round ' + (loop + 1) : ' \u00b7 ' + LEVELS.length + ' islands');
+    $('sb-main-label').textContent = mode === 'endless' ? 'Score' : 'Time';
+    $('stat-time').textContent = mode === 'endless' ? endlessScore : fmt(runTime);
     $('stat-deaths').textContent = deaths;
     $('stat-shells').textContent = shellsGot + '/' + shells.length;
+  }
+  function showHud(on) {
+    $('hud-mode').classList.toggle('hidden', !on);
+    $('scoreboard').classList.toggle('hidden', !on);
+    $('hint').classList.toggle('hidden', !on);
+    document.body.classList.toggle('in-game', on);
   }
   function announce(msg) { $('live').textContent = msg; }
   function banner(msg) {
@@ -245,7 +259,8 @@
 
   function showStart() {
     screen = 'start';
-    $('play').classList.add('hidden');
+    showHud(false);
+    hideBanner();
     $('overlay').classList.add('hidden');
     $('start').classList.remove('hidden');
     document.querySelectorAll('[data-diff]').forEach(function (b) {
@@ -273,7 +288,7 @@
     loop = 0; endlessScore = 0; endlessCrossed = 0;
     $('start').classList.add('hidden');
     $('overlay').classList.add('hidden');
-    $('play').classList.remove('hidden');
+    showHud(true);
     resize();
     loadLevel(fromLevel, false);
     screen = 'playing';
@@ -286,7 +301,7 @@
   }
   function pauseGame() {
     if (screen !== 'playing') return;
-    screen = 'paused'; keys = {}; padDirs = {}; stick = null; syncPad();
+    screen = 'paused'; keys = {}; stick = null;
     $('ov-title').textContent = 'Paused';
     $('ov-text').textContent = (mode === 'endless'
       ? 'Endless crossing, island ' + (endlessCrossed + 1) + ' \u2014 ' + LEVELS[levelIdx].name +
@@ -307,10 +322,10 @@
   /* ---------- gameplay ---------- */
   function inputVector() {
     var x = 0, y = 0;
-    if (keys.ArrowLeft || keys.KeyA || padDirs.left) x -= 1;
-    if (keys.ArrowRight || keys.KeyD || padDirs.right) x += 1;
-    if (keys.ArrowUp || keys.KeyW || padDirs.up) y -= 1;
-    if (keys.ArrowDown || keys.KeyS || padDirs.down) y += 1;
+    if (keys.ArrowLeft || keys.KeyA) x -= 1;
+    if (keys.ArrowRight || keys.KeyD) x += 1;
+    if (keys.ArrowUp || keys.KeyW) y -= 1;
+    if (keys.ArrowDown || keys.KeyS) y += 1;
     if (stick && (stick.dx || stick.dy)) { x = stick.dx; y = stick.dy; }
     var m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
@@ -319,6 +334,7 @@
   function tryDash() {
     if (screen !== 'playing' || dashCd > 0) return;
     dashT = 0.16; dashCd = 1.1; sfx.dash();
+    $('btn-dash').disabled = true;
   }
   function moveAxis(dx, dy) {
     var r = 0.31;
@@ -444,7 +460,7 @@
   /* ---------- drawing ---------- */
   var view = { w: 0, h: 0, tile: 32, ox: 0, oy: 0 };
   function resize() {
-    var r = canvas.parentElement.getBoundingClientRect();
+    var r = canvas.getBoundingClientRect();
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     view.w = Math.max(50, r.width); view.h = Math.max(50, r.height);
     canvas.width = Math.round(view.w * dpr); canvas.height = Math.round(view.h * dpr);
@@ -479,6 +495,18 @@
 
     function X(cx) { return view.ox + cx * t; }
     function Y(cy) { return view.oy + cy * t; }
+
+    // distant islets where the sea is empty (portrait bands, wide screens)
+    [[0.1, 0.12, 1], [0.88, 0.16, 0.8], [0.16, 0.9, 0.9], [0.9, 0.88, 1.1], [0.5, 0.06, 0.7], [0.55, 0.95, 0.75]].forEach(function (isle) {
+      var ix = view.w * isle[0], iy = view.h * isle[1], ir = t * 0.85 * isle[2];
+      if (ix > view.ox - ir * 1.6 && ix < view.ox + t * COLS + ir * 1.6 &&
+          iy > view.oy - ir * 1.2 && iy < view.oy + t * ROWS + ir * 1.2) return;
+      ctx.fillStyle = p.sand2;
+      ctx.beginPath(); ctx.ellipse(ix, iy, ir, ir * 0.42, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = p.foam; ctx.lineWidth = Math.max(1.6, t * 0.05);
+      ctx.beginPath(); ctx.ellipse(ix, iy, ir * 1.12, ir * 0.52, 0, 0, 6.283); ctx.stroke();
+      drawPalm(ix, iy + ir * 0.1, t * 0.8 * isle[2], p, isle[0] * 7, now);
+    });
 
     // sand + foam edge
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
@@ -572,10 +600,14 @@
       ctx.fillRect(0, 0, view.w, view.h);
     }
     if (stick) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 46, 0, 6.283); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.beginPath(); ctx.arc(stick.ox + stick.dx * 34, stick.oy + stick.dy * 34, 19, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(12,40,56,0.20)';
+      ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 44, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 44, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = 'rgba(232,78,63,0.72)';
+      ctx.beginPath(); ctx.arc(stick.ox + stick.dx * 32, stick.oy + stick.dy * 32, 18, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+      ctx.beginPath(); ctx.arc(stick.ox + stick.dx * 32, stick.oy + stick.dy * 32, 18, 0, 6.283); ctx.stroke();
     }
   }
   function roundRect(x, y, w, h, r) {
@@ -721,6 +753,7 @@
     if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
     if (e.code === 'KeyM') toggleSound();
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (screen === 'playing') pauseGame();
       else if (screen === 'paused') resumeGame();
     }
@@ -738,7 +771,7 @@
     document.body.classList.toggle('touch', e.pointerType === 'touch' || document.body.classList.contains('touch'));
     var r = canvas.getBoundingClientRect();
     stick = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, dx: 0, dy: 0 };
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!stick || e.pointerId !== stick.id) return;
@@ -754,27 +787,13 @@
   canvas.addEventListener('pointercancel', endStick);
   canvas.addEventListener('dblclick', function () { tryDash(); });
 
-  // on-screen direction pad + dash (reserved space, multi-touch diagonals)
-  function syncPad() {
-    document.querySelectorAll('#dpad button').forEach(function (b) {
-      b.classList.toggle('on', !!padDirs[b.dataset.dir]);
-    });
-  }
-  document.querySelectorAll('#dpad button').forEach(function (b) {
-    var dir = b.dataset.dir;
-    function on(e) { e.preventDefault(); padDirs[dir] = true; syncPad(); }
-    function off(e) { e.preventDefault(); padDirs[dir] = false; syncPad(); }
-    b.addEventListener('pointerdown', on);
-    b.addEventListener('pointerup', off);
-    b.addEventListener('pointercancel', off);
-    b.addEventListener('pointerleave', off);
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  });
+  // DASH button (touch only, ghost at rest); movement is the floating
+  // joystick above, so the other thumb keeps steering while you dash.
   var dashBtn = $('btn-dash');
   dashBtn.addEventListener('pointerdown', function (e) {
     e.preventDefault(); dashBtn.classList.add('on'); tryDash();
-    if (dashCd > 0) dashBtn.disabled = true;
   });
+  dashBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
     dashBtn.addEventListener(ev, function () { dashBtn.classList.remove('on'); });
   });
@@ -810,6 +829,33 @@
     announce('Island restarted.');
   });
   $('ov-tertiary').addEventListener('click', function () { sfx.click(); showStart(); });
+
+  /* ---------- Fullscreen: red button inside the game, also in menu ----------
+     Safari on iPhone has no element fullscreen: the button stays hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); resize(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); resize(); });
+  btnFs.addEventListener('click', function () {
+    this.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   loadLevel(0, false);
   showStart();

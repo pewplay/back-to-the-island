@@ -35,9 +35,18 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Dash across eight little islands to the checkered tile, slipping between shadow creatures that patrol the sand, then keep going in Endless crossing.",
+  "seoTitle": "Back to the Island: Free Online Stealth Dodge Game",
+  "description": "Back to the Island is a free browser dodge game: slip past shadow creatures across eight islands, then chase a high score in Endless crossing.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you beat the shadow creatures in Back to the Island?",
+      "answer": "You cannot fight them, only avoid them. Wait at the edge of a patrol lane until the creature has just passed, then walk or dash through behind it. Their speed stays the same, so the rhythm is easy to read."
+    },
+    {
+      "question": "How many islands are in the game?",
+      "answer": "There are eight hand-made islands, from First Shore to Last Light. Once you clear them all, they return in a new round with faster creatures, and you can also play Endless crossing for score."
+    },
     {
       "answer": "Yes, it is completely free and runs in your browser with no download or sign-up.",
       "question": "Is Back to the Island free to play?"
@@ -55,7 +64,7 @@
       "question": "What happens if a creature catches me?"
     }
   ],
-  "howToPlay": "Walk from the grey starting stone to the checkered tile to escape to the next island. Shadow creatures only move up and down, turning at water and rocks; if one touches you, you are sent back to the start of the island. Collect the pink shells for a perfect crossing, and use your dash to slip through tight gaps. After the eighth island the round repeats with faster creatures. In Endless crossing there is no finish line: cross as many islands as you can, score 100 points per island and 25 per shell, and beat your saved best while the creatures keep speeding up.",
+  "howToPlay": "Your goal in Back to the Island is to walk from the grey starting stone to the checkered tile and escape to the next island. Shadow creatures patrol straight up and down, turning where they meet water or rocks. Sea, rocks and palms block your way. If a creature touches you, you go back to the start of the island. Time your crossing and use your dash to slip through tight gaps.\n\nThere are eight islands, and after the last one they repeat with faster creatures. Choose Gentle, Normal or Fierce, and collect the pink shells for a perfect crossing. Endless crossing has no finish line: score 100 points per island and 25 per shell, and try to beat your saved best while the creatures keep speeding up.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
